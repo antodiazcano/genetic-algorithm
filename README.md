@@ -1,119 +1,84 @@
-<!--
-BADGES (ONLY FOR PUBLIC REPOS)
-<p align="center">
-<a href="https://github.com/antodiazcano/template-project/actions/workflows/ci.yml">
-  <img src="https://github.com/antodiazcano/template-project/actions/workflows/ci.yml/badge.svg" alt="CI">
-</a>
-  <img src="https://img.shields.io/badge/python-3.10%20|%203.11%20|%203.12%20|%203.13-blue">
-  <img src="https://img.shields.io/badge/license-MIT-green" alt="License">
-</p>
--->
+# Genetic Algorithm
 
-# template-project
+A modular genetic algorithm implementation in Python.
 
-## What to do at first
+## The Problem
 
-First, create the virtual environment (the ".venv" part is to use that name for the virtual environment, but you can choose what you want):
+Given a set of items, each with a **weight** and a **value**, determine which items to include in a collection so that the total weight does not exceed a given capacity and the total value is maximized.
 
-    uv venv .venv
+Each item is either taken (`1`) or not taken (`0`) — hence the binary representation.
 
-(Optional) If you want to select the Python version in the virtual environment:
+## Project Structure
 
-    uv python pin 3.13.1
-    uv python install 3.13.1
-    uv venv --python 3.13.1
+```
+src/
+├── genetic_algorithm.py   # Core GA engine (population, evaluation, training loop)
+├── selection.py           # Parent selection methods (Roulette, Tournament)
+├── cross.py               # Crossover methods (Uniform, Single Point)
+├── mutation.py            # Mutation methods (Bit, Swap)
+├── replacement.py         # Replacement strategies (Baseline, Elitist)
+└── main.py                # Entry point with knapsack setup
+```
 
-Then, activate it:
+## Setup
 
-    source .venv/bin/activate
+```bash
+# Create and activate virtual environment
+uv venv .venv
+source .venv/bin/activate
 
-Use ```Ctrl``` + ```Shift``` + ```p``` to select the interpreter and run
+# Install dependencies
+uv sync
 
-    uv sync
+# Run the algorithm
+python -m src.main
+```
 
-to install the predefined packages.
+The training plot is saved to `images/training.png`.
 
-Finally, change "name" and "description" in the ```pyproject.toml```.
+## Architecture
 
-## Dealing with dependencies
+The `GeneticAlgorithm` class is problem-agnostic. The fitness function is passed as a callable, making it easy to reuse the engine for other optimization problems.
 
-To add a package, just execute:
+```python
+from functools import partial
 
-    uv add package
+fitness_fn = partial(bag_fitness_function, weights=weights, max_weight=max_weight, values=values)
 
-To remove a package, just execute:
+ga = GeneticAlgorithm(
+    n=50,
+    n_features=10,
+    fitness_function=fitness_fn,
+    selection_method=Tournament(tournament_size=5),
+    cross_method=UniformCrossover(),
+    mutation_method=BitMutation(p=0.05),
+    replace_method=ElitistReplacement(elitism=0.05),
+)
 
-    uv remove package
+best = ga.fit(epochs=100, path="images/training.png")
+```
 
-Each time a new package is installed/removed it is automatically reflected in the ```pyproject.toml```.
+## Available Methods
 
-If we want just a group of dependencies you can do:
+| Component         | Method                | Description                                                 |
+|-------------------|-----------------------|-------------------------------------------------------------|
+| **Selection**     | `Roulette`            | Probability-proportional to fitness                         |
+|                   | `Tournament`          | Picks the best from a random subset                         |
+| **Crossover**     | `UniformCrossover`    | Each gene is randomly inherited from either parent          |
+|                   | `SinglePointCrossover`| Cuts at one random point and swaps tails                    |
+| **Mutation**      | `BitMutation`         | Flips each bit with probability `p` (binary solutions only) |
+|                   | `SwapMutation`        | Swaps two random genes with probability `p`                 |
+| **Replacement**   | `BaselineReplacement` | Children fully replace the old population                   |
+|                   | `ElitistReplacement`  | Keeps the top `elitism` fraction from the old population    |
 
-    uv sync --group <name of the group>
+## Adding a New Method
 
-To include a dependency in a group, you can do:
+Each component follows a Protocol (or ABC for mutation). To add a new method, implement the interface:
 
-    uv add package --group
+```python
+class MySelection:
+    def select(self, population: np.ndarray, fitness: np.ndarray) -> np.ndarray:
+        ...
+```
 
-You can ignore Pylint, Mypy or any other package rules in the ```pyproject.toml```.
-
-## Saving Tokens with LLMs
-
-- Use [rtk](https://github.com/rtk-ai/rtk):
-
-        # 1. Install for your AI tool
-        rtk init -g                     # Claude Code / Copilot (default)
-        rtk init -g --gemini            # Gemini CLI
-        rtk init -g --codex             # Codex (OpenAI)
-        rtk init -g --agent cursor      # Cursor
-        rtk init --agent windsurf       # Windsurf
-        rtk init --agent cline          # Cline / Roo Code
-        rtk init --agent kilocode       # Kilo Code
-        rtk init --agent antigravity    # Google Antigravity
-        
-        # 2. Restart your AI tool, then test
-        git status  # Automatically rewritten to rtk git status
-
-- Use [Caveman mode](https://github.com/om-patel5/Caveman-Claude).
-
-- Use lightweight models for some specific tasks like context compression. This [video](https://www.youtube.com/watch?v=NoF-YajElIM) explains it.
-
-## Sanity Checks
-
-With the ```Makefile``` you can use
-
-    make install
-
-to install the dependencies,
-
-    make format
-
-to run Black and format the code,
-
-    make lint
-
-to check the code with Ruff, Bandit, Mypy, Flake8, Complexipy and Pylint,
-
-    make test
-    
-to run the tests,
-
-    make clean
-
-to delete "trash" directories like ```__pycache__``` and
-
-    make all
-
-to run install, format, lint, test and clean sequentially with just one command.
-
-By default, Pylint only fails under a mark of 8 and no complete coverage is required, but it is a good practice to check periodically if a 10/10 mark is achieved in Pylint and a 100% test coverage is achieved in coverage. To see what lines are not covered, just execute
-
-    pytest --cov-report term-missing
-
-and they will be shown.
-
-## Others
-
-To see the documentation run:
-
-    mkdocs serve
+Then pass an instance to `GeneticAlgorithm` — no changes to the engine needed.

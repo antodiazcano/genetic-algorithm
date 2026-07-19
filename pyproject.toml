@@ -10,20 +10,19 @@ dependencies = [
     "complexipy>=5.4.1",
     "flake8>=7.3.0",
     "flake8-pyproject>=1.2.4",
-    "idna==3.15",
     "isort>=8.0.1",
-    "mkdocs>=1.6.1",
-    "mkdocs-material>=9.7.6",
+    "matplotlib>=3.11.1",
     "mypy>=2.1.0",
+    "numpy>=2.5.1",
     "pylint>=4.0.5",
-    "pymdown-extensions==10.21.3",
     "pytest>=9.0.3",
     "pytest-cov>=7.1.0",
     "ruff>=0.15.12",
+    "tqdm>=4.69.0",
 ]
 
 [[tool.mypy.overrides]]
-module = ""
+module = "tqdm.*"
 ignore_missing_imports = true
 
 [tool.flake8]
