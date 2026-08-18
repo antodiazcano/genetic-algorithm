@@ -4,9 +4,13 @@ A modular genetic algorithm implementation in Python.
 
 ## The Problem
 
-Given a set of items, each with a **weight** and a **value**, determine which items to include in a collection so that the total weight does not exceed a given capacity and the total value is maximized.
+This project solves the **0/1 Knapsack Problem**, a classic combinatorial optimization problem. Given $n$ items, each with a weight $w_i$ and a value $v_i$, find the subset that maximizes total value without exceeding a weight capacity $W$:
 
-Each item is either taken (`1`) or not taken (`0`) — hence the binary representation.
+$$\text{maximize} \sum_{i=1}^{n} v_i x_i \quad \text{subject to} \sum_{i=1}^{n} w_i x_i \leq W, \quad x_i \in \{0, 1\}$$
+
+Each solution is a binary vector $\mathbf{x} \in \{0,1\}^n$, where $x_i = 1$ means item $i$ is packed and $x_i = 0$ means it is left out. Solutions that exceed the weight limit receive a fitness of zero (infeasible penalty).
+
+The problem is NP-hard, so exact methods become intractable at scale. A genetic algorithm explores the exponentially large search space ($2^n$ candidates) efficiently by evolving a population of candidate solutions toward higher fitness over successive generations.
 
 ## Project Structure
 
