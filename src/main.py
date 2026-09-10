@@ -5,11 +5,11 @@ from functools import partial
 import numpy as np
 
 from src.cross import UniformCrossover
+from src.fitness_function import bag_fitness_function
 from src.genetic_algorithm import GeneticAlgorithm
 from src.mutation import BitMutation
 from src.replacement import ElitistReplacement
 from src.selection import Tournament
-from src.fitness_function import bag_fitness_function
 
 
 def main() -> None:

@@ -5,6 +5,10 @@ from typing import Protocol
 import numpy as np
 
 
+# We could use `@staticmethod` in the `Protocol`, as no implementation uses `self`
+# attributes. It's there just for flexibility.
+
+
 class CrossMethod(Protocol):
     """Interface for a cross method."""
 
