@@ -76,7 +76,7 @@ class Tournament:
             indices = np.random.choice(
                 n_individuals, size=self.tournament_size, replace=False
             )
-            winner_idx = indices[np.argmax(fitness[indices])]
+            winner_idx = indices[np.argmin(fitness[indices])]
             new_parents[i, :] = population[winner_idx]
 
         return new_parents
